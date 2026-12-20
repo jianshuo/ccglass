@@ -82,6 +82,15 @@ test("lmstudio preset uses OPENAI_BASE_URL and a fixed local upstream", () => {
   assert.equal(provider.upstream, "http://127.0.0.1:1234");
 });
 
+test("rapid-mlx preset uses OPENAI_BASE_URL and a fixed local upstream", () => {
+  const provider = resolveProvider("rapid-mlx");
+
+  assert.equal(provider.label, "Rapid-MLX (local)");
+  assert.equal(provider.format, "openai");
+  assert.equal(provider.envVar, "OPENAI_BASE_URL");
+  assert.equal(provider.upstream, "http://127.0.0.1:8000");
+});
+
 test("openrouter preset uses OPENAI_BASE_URL and the OpenRouter base upstream", () => {
   const provider = resolveProvider("openrouter");
 
