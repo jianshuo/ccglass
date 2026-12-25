@@ -49,7 +49,7 @@ USAGE
 OPTIONS
   --provider <p>      Force format/env for \`run\`
                       Built-in: claude|codex|codex-azure|deepseek|reasonix|kimi|openai|opencode
-                              glm|ollama|lmstudio|openrouter|bedrock|vertex
+                              glm|ollama|lmstudio|rapid-mlx|openrouter|bedrock|vertex
   --upstream <url>    Override the upstream API (alias: --base-url)
   --base-url <url>    Alias for --upstream
   --port <n>          Dashboard port (default: auto)
