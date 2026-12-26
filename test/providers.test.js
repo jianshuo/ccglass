@@ -91,6 +91,15 @@ test("rapid-mlx preset uses OPENAI_BASE_URL and a fixed local upstream", () => {
   assert.equal(provider.upstream, "http://127.0.0.1:8000");
 });
 
+test("martllm preset uses OPENAI_BASE_URL and the MartLLM base upstream", () => {
+  const provider = resolveProvider("martllm");
+
+  assert.equal(provider.label, "MartLLM");
+  assert.equal(provider.format, "openai");
+  assert.equal(provider.envVar, "OPENAI_BASE_URL");
+  assert.equal(provider.upstream, "https://api.martllm.com");
+});
+
 test("openrouter preset uses OPENAI_BASE_URL and the OpenRouter base upstream", () => {
   const provider = resolveProvider("openrouter");
 
