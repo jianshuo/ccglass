@@ -135,6 +135,14 @@ export const PROVIDERS = {
     upstream: "https://openrouter.ai/api",
     note: "OpenRouter is OpenAI-compatible. Set OPENAI_API_KEY to your OpenRouter key.",
   },
+  martllm: {
+    label: "MartLLM",
+    command: null,
+    format: "openai",
+    envVar: "OPENAI_BASE_URL",
+    upstream: "https://api.martllm.com",
+    note: "MartLLM is OpenAI-compatible. Set OPENAI_API_KEY to your MartLLM key (create one at https://martllm.com/dashboard/keys). Calls are charged to your prepaid balance.",
+  },
   bedrock: {
     label: "AWS Bedrock (via Claude Code)",
     command: "claude",
