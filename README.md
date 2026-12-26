@@ -2,7 +2,7 @@
 
 **See exactly what your coding agent sends to the model.** A lightweight
 local logging reverse-proxy + web dashboard for **Claude Code, Codex,
-OpenCode, DeepSeek-TUI, Reasonix, CodeBuddy, Kimi, Ollama, OpenRouter, and more**.
+OpenCode, DeepSeek-TUI, Reasonix, CodeBuddy, Kimi, Ollama, OpenRouter, Atlas Cloud, and more**.
 One command, like `ollama`:
 
 ```bash
@@ -68,6 +68,7 @@ pinning.
 | `lmstudio` | any LM Studio-backed client | `OPENAI_BASE_URL` | 127.0.0.1:1234 | OpenAI Chat |
 | `rapid-mlx` | any Rapid-MLX-backed client | `OPENAI_BASE_URL` | 127.0.0.1:8000 | OpenAI Chat |
 | `openrouter` | any OpenRouter-backed client | `OPENAI_BASE_URL` | openrouter.ai/api | OpenAI Chat |
+| `atlascloud` | any Atlas Cloud-backed client | `OPENAI_BASE_URL` | api.atlascloud.ai | OpenAI Chat |
 | `glm` | any GLM/Zhipu-backed client | `OPENAI_BASE_URL` | auto (from env) | OpenAI Chat |
 | `bedrock` | Claude Code → AWS Bedrock | `ANTHROPIC_BEDROCK_BASE_URL` | auto (from env) | Anthropic Messages |
 | `vertex` | Claude Code → Google Vertex AI | `ANTHROPIC_BASE_URL` | auto (from env) | Anthropic Messages |
@@ -85,6 +86,7 @@ pinning.
 - **Ollama / LM Studio** — no key needed for local models; pass `--upstream` if your server runs on a non-default address.
 - **Rapid-MLX** — no key needed. Start the server in its own terminal first (`pip install rapid-mlx`, Python 3.12+; then `rapid-mlx serve qwen3.5-4b-4bit --port 8000`), then use `ccglass proxy --provider rapid-mlx` or `ccglass run --provider rapid-mlx -- <client>`.
 - **OpenRouter** — set `OPENAI_API_KEY` to your OpenRouter key.
+- **Atlas Cloud** — set `OPENAI_API_KEY` to your [Atlas Cloud](https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=ccglass) key (create one in the [console](https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=ccglass)), then use `ccglass run --provider atlascloud -- <client>`.
 - **GLM/Zhipu** — set `OPENAI_BASE_URL` to your Zhipu endpoint (e.g. `https://open.bigmodel.cn/api/paas/v4`) and `OPENAI_API_KEY` to your Zhipu key.
 - **AWS Bedrock** — set `ANTHROPIC_BEDROCK_BASE_URL` to your Bedrock endpoint before running. Claude Code in Bedrock mode reads its endpoint from this var (not `ANTHROPIC_BASE_URL`). Works against Bedrock-compat gateways (bearer / mTLS auth). Direct AWS endpoints (`*.amazonaws.com`) will fail through the proxy because SigV4 signs the Host header — ccglass prints a warning if it detects this.
 - **Google Vertex AI** — set `ANTHROPIC_BASE_URL` to your Vertex AI endpoint (e.g. `https://us-east5-aiplatform.googleapis.com`) before running; GCP credentials are forwarded as-is.
