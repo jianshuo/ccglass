@@ -207,3 +207,20 @@ test("codex-azure can be used as a run provider override", () => {
   assert.equal(provider.envVar, "AZURE_OPENAI_ENDPOINT");
   assert.equal(provider.autoUpstream, true);
 });
+
+test("atlascloud preset uses OPENAI_BASE_URL and the Atlas Cloud upstream", () => {
+  const provider = resolveProvider("atlascloud");
+
+  assert.equal(provider.label, "Atlas Cloud");
+  assert.equal(provider.format, "openai");
+  assert.equal(provider.envVar, "OPENAI_BASE_URL");
+  assert.equal(provider.upstream, "https://api.atlascloud.ai");
+});
+
+test("atlascloud can be used as a run provider override", () => {
+  const provider = resolveProvider("my-tool", "atlascloud");
+
+  assert.equal(provider.command, "my-tool");
+  assert.equal(provider.envVar, "OPENAI_BASE_URL");
+  assert.equal(provider.upstream, "https://api.atlascloud.ai");
+});

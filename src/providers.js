@@ -135,6 +135,14 @@ export const PROVIDERS = {
     upstream: "https://openrouter.ai/api",
     note: "OpenRouter is OpenAI-compatible. Set OPENAI_API_KEY to your OpenRouter key.",
   },
+  atlascloud: {
+    label: "Atlas Cloud",
+    command: null,
+    format: "openai",
+    envVar: "OPENAI_BASE_URL",
+    upstream: "https://api.atlascloud.ai",
+    note: "Atlas Cloud is OpenAI-compatible. Set OPENAI_API_KEY to your Atlas Cloud key (https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=ccglass).",
+  },
   bedrock: {
     label: "AWS Bedrock (via Claude Code)",
     command: "claude",
