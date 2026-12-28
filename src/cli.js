@@ -49,7 +49,7 @@ USAGE
 OPTIONS
   --provider <p>      Force format/env for \`run\`
                       Built-in: claude|codex|codex-azure|deepseek|reasonix|kimi|openai|opencode
-                              glm|ollama|lmstudio|rapid-mlx|openrouter|bedrock|vertex
+                              glm|ollama|lmstudio|rapid-mlx|openrouter|martllm|bedrock|vertex
   --upstream <url>    Override the upstream API (alias: --base-url)
   --base-url <url>    Alias for --upstream
   --port <n>          Dashboard port (default: auto)
@@ -73,6 +73,7 @@ EXAMPLES
   ccglass reasonix
   ccglass run --provider ollama -- my-openai-cli
   ccglass run --provider openrouter -- my-openai-cli
+  ccglass run --provider martllm -- my-openai-cli  # set MARTLLM key as OPENAI_API_KEY
   ccglass run --provider glm -- my-openai-cli     # set OPENAI_BASE_URL first
   ccglass run --provider bedrock -- claude        # set ANTHROPIC_BEDROCK_BASE_URL first
   ccglass run --upstream https://my.api/v1 --env-var MY_BASE_URL -- my-tool
