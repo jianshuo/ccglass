@@ -32,10 +32,12 @@ export function createServer({ roots, store }) {
   }
 
   return http.createServer((req, res) => {
-    const url = new URL(req.url, "http://localhost");
-    const p = url.pathname;
-
     try {
+      const url = new URL(req.url, "http://localhost"); // throws on e.g. "//"
+      const p = url.pathname;
+      // Check the parsed path that is routed on: "//x/api/…" parses to "/api/…".
+      if (!isTrustedRequest(req, p)) return json(res, { error: "forbidden" }, 403);
+
       if (p === "/api/sessions") return json(res, apiSessions(roots, store));
       if (p === "/api/requests") return json(res, apiRequests(roots, store, url));
       if (p === "/api/session-stats") return json(res, apiSessionStats(roots, store, url));
@@ -130,6 +132,24 @@ function apiExport(roots, store, url, res) {
   const { contentType, ext, body } = renderExport(rec, format);
   res.writeHead(200, { "content-type": contentType, ...attach(id, ext) });
   return res.end(body);
+}
+
+// ---- request origin checks -------------------------------------------------
+
+const LOOPBACK_HOST = /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/i;
+
+// The dashboard has no authentication, so other websites open in the user's
+// browser must not be able to drive it. The Host check stops DNS rebinding; the
+// Origin / Sec-Fetch-Site checks stop cross-site requests (no-cors GETs such as
+// <img> send no Origin). Non-browser clients send neither header and still work.
+function isTrustedRequest(req, pathname) {
+  const { host, origin } = req.headers;
+  if (!LOOPBACK_HOST.test(host || "")) return false;
+  if (origin !== undefined && origin.toLowerCase() !== `http://${host.toLowerCase()}`) return false;
+  // Following a link to the page itself is fine; only the API is restricted.
+  const site = req.headers["sec-fetch-site"];
+  if (site && site !== "same-origin" && site !== "none" && pathname.startsWith("/api/")) return false;
+  return true;
 }
 
 // ---- helpers -------------------------------------------------------------

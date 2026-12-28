@@ -151,13 +151,27 @@ export function hasCapturedLogs(root) {
   return false;
 }
 
+/**
+ * True when `name` is a single plain path segment. Session names and entry ids
+ * arrive from HTTP/MCP callers, so everything joined onto a root must pass this.
+ * Backslash and colon are rejected on every platform (Windows separators/drives).
+ */
+export function isSafeSegment(name) {
+  return typeof name === "string" && name !== "" && name !== "." && name !== ".." && !/[/\\:\0]/.test(name);
+}
+
+// Directory of `session` under `root`, or null when the name could escape it.
+function resolveSessionDir(root, session) {
+  return isSafeSegment(session) ? path.join(root, session) : null;
+}
+
 /** Parse `<session>/<seq>` entry ids; returns null when malformed. */
 export function parseEntryId(id) {
   const i = id.indexOf("/");
   if (i <= 0 || i === id.length - 1) return null;
   const session = id.slice(0, i);
   const seq = id.slice(i + 1);
-  if (!session || !seq || seq.includes("/")) return null;
+  if (!isSafeSegment(session) || !isSafeSegment(seq)) return null;
   return { session, seq };
 }
 
@@ -169,7 +183,17 @@ function shouldReplaceRecord(prev, rec, prevMtime, newMtime) {
   return newMtime > prevMtime;
 }
 
-/** Read one capture file; returns null on parse errors. Normalizes id to the path key. */
+// Shape every legacy (pre-v2) capture has. Anything else is not ours: repacking
+// it would discard its content, so it must be neither returned nor rewritten.
+function isLegacyRecord(raw) {
+  return (
+    raw !== null && typeof raw === "object" &&
+    typeof raw.id === "string" && typeof raw.session === "string" && typeof raw.seq === "number" &&
+    raw.request !== null && typeof raw.request === "object"
+  );
+}
+
+/** Read one capture file; returns null on parse errors or foreign JSON. Normalizes id to the path key. */
 function readRecordFile(file, id, root) {
   let raw;
   try {
@@ -186,6 +210,7 @@ function readRecordFile(file, id, root) {
       return null;
     }
   }
+  if (!isLegacyRecord(raw)) return null;
   // Legacy full record: hand it back, and opportunistically repack to v2 in place.
   raw.id = id;
   tryMigrate(file, root, raw);
@@ -226,8 +251,8 @@ export function loadSessionMulti(roots, session) {
   const fileMtime = new Map();
 
   for (const root of roots) {
-    const dir = path.join(root, session);
-    if (!fs.existsSync(dir)) continue;
+    const dir = resolveSessionDir(root, session);
+    if (!dir || !fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
       const file = path.join(dir, f);
       const seq = f.replace(/\.json$/, "");
@@ -287,8 +312,8 @@ export function readEntryByIdMulti(roots, id) {
 }
 
 export function loadSession(root, session) {
-  const dir = path.join(root, session);
-  if (!fs.existsSync(dir)) return [];
+  const dir = resolveSessionDir(root, session);
+  if (!dir || !fs.existsSync(dir)) return [];
   const out = [];
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
     const seq = f.replace(/\.json$/, "");
@@ -308,6 +333,8 @@ export function readEntryById(root, id) {
 
 /** Delete a session directory under `root`, then GC now-orphaned blobs. */
 export function rmSession(root, session) {
-  fs.rmSync(path.join(root, session), { recursive: true, force: true });
+  const dir = resolveSessionDir(root, session);
+  if (!dir) throw new Error(`invalid session: ${session}`);
+  fs.rmSync(dir, { recursive: true, force: true });
   gcBlobs(root, listSessions, (r, s) => path.join(r, s));
 }

@@ -7,6 +7,11 @@ up to and including 1.1.2 predate this file; see the git history for those.
 
 ## [Unreleased]
 
+### Security
+- Session names and entry ids from the dashboard API and MCP tools are now restricted to a single path segment. Previously a value such as `../other` could point ccglass at a folder outside the log root and rewrite the JSON files in it. Reported by Liam Giannini (@Liam-G), webcracy.ch.
+- JSON files that are not ccglass records are skipped and never migrated in place.
+- The dashboard rejects requests with a non-loopback `Host`, a foreign `Origin`, or (for `/api/`) a cross-site `Sec-Fetch-Site`.
+
 ### Added
 - `ccglass usage --by-session` now labels each row with the agent's own session name (Claude Code's `/rename` title, else its auto-generated title, else the first prompt), recovered from the Claude Code transcript linked via each request's `metadata.user_id`. The raw timestamp id column is kept alongside so sessions sharing a title stay distinguishable.
 - `ccglass usage --by-timestamp` lists sessions by their raw capture-timestamp id (the id `ccglass rm`/`export` take), without resolving names.
