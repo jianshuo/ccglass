@@ -7,6 +7,8 @@ up to and including 1.1.2 predate this file; see the git history for those.
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-28
+
 ### Security
 - Session names and entry ids from the dashboard API and MCP tools are now restricted to a single path segment. Previously a value such as `../other` could point ccglass at a folder outside the log root and rewrite the JSON files in it. Reported by Liam Giannini (@Liam-G), webcracy.ch.
 - JSON files that are not ccglass records are skipped and never migrated in place.
