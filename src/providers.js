@@ -127,6 +127,14 @@ export const PROVIDERS = {
     upstream: "http://127.0.0.1:8000",
     note: "Rapid-MLX serves an OpenAI-compatible API on port 8000 (`rapid-mlx serve <model> --port 8000`). Override the address with --upstream if needed.",
   },
+  "trace-engine": {
+    label: "Trace Engine (local)",
+    command: null,
+    format: "openai",
+    envVar: "OPENAI_BASE_URL",
+    upstream: "http://127.0.0.1:47631",
+    note: "Trace Engine serves an OpenAI-compatible API on port 47631. Set OPENAI_API_KEY to your Trace Engine key. Override the address with --upstream if needed.",
+  },
   openrouter: {
     label: "OpenRouter",
     command: null,
