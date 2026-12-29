@@ -7,6 +7,9 @@ up to and including 1.1.2 predate this file; see the git history for those.
 
 ## [Unreleased]
 
+### Added
+- New `trace-engine` local provider preset for clients that use Trace Engine.
+
 ## [1.1.3] - 2026-12-28
 
 ### Security
